@@ -1,0 +1,196 @@
+<!doctype html>
+<html lang="ar" dir="rtl" data-theme="royal">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>بصرة — Basra</title>
+  <meta name="description" content="لعبة البصرة المصرية — Egyptian Basra card game">
+  <meta name="theme-color" content="#07281e">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="assets/icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="assets/css/styles.css">
+</head>
+<body>
+  <div id="app">
+    <header class="topbar">
+      <div class="brand">
+        <span class="logo" aria-hidden="true">♦</span>
+        <div class="brand-text">
+          <h1 id="t-title" data-i18n="title">بصرة</h1>
+          <span class="sub" data-i18n="subtitle">لعبة البصرة المصرية</span>
+        </div>
+      </div>
+
+      <div class="scoreboard">
+        <div class="score me">
+          <span class="lbl" data-i18n="you">أنت</span>
+          <b id="score-you">0</b>
+        </div>
+        <span class="vs">·</span>
+        <div class="score ai">
+          <span class="lbl" data-i18n="computer">الكمبيوتر</span>
+          <b id="score-ai">0</b>
+        </div>
+      </div>
+
+      <div class="topbar-actions">
+        <button id="btn-help" class="icon-btn" data-i18n-aria="help" aria-label="القواعد">?</button>
+        <button id="btn-settings" class="icon-btn" data-i18n-aria="settings" aria-label="الإعدادات">⚙</button>
+      </div>
+    </header>
+
+    <main class="board">
+      <section class="side ai-side" id="ai-side">
+        <div class="side-head">
+          <span class="who" data-i18n="computer">الكمبيوتر</span>
+          <span class="pills">
+            <span class="pill"><span data-i18n="cardsLabel">أوراق</span> <b id="pill-ai-cards">0</b></span>
+            <span class="pill"><span data-i18n="basrasLabel">بصائر</span> <b id="pill-ai-basras">0</b></span>
+          </span>
+        </div>
+        <div class="hand back-hand" id="ai-hand" data-i18n-aria="opponentHand" aria-label="إيد الخصم"></div>
+      </section>
+
+      <section class="table-zone">
+        <div class="meta-row">
+          <span class="pill" id="pill-round">—</span>
+          <span class="pill" id="pill-deck">—</span>
+          <span class="pill" id="pill-target">—</span>
+        </div>
+        <div class="table-area" id="table-area"></div>
+        <div class="turn-banner" id="turn-banner"></div>
+      </section>
+
+      <section class="side me-side" id="me-side">
+        <div class="side-head">
+          <span class="who" data-i18n="you">أنت</span>
+          <span class="pills">
+            <span class="pill"><span data-i18n="cardsLabel">أوراق</span> <b id="pill-me-cards">0</b></span>
+            <span class="pill"><span data-i18n="basrasLabel">بصائر</span> <b id="pill-me-basras">0</b></span>
+          </span>
+        </div>
+        <div class="hand" id="me-hand" data-i18n-aria="yourHand" aria-label="إيدك"></div>
+      </section>
+    </main>
+
+    <footer class="actionbar">
+      <p id="status" class="status"></p>
+      <div class="actions">
+        <button id="btn-play" class="btn primary" hidden data-i18n="play">العب</button>
+        <button id="btn-finish" class="btn ghost" hidden data-i18n="finishMatch">إنهاء المباراة</button>
+        <button id="btn-new" class="btn ghost" data-i18n="newMatch">مباراة جديدة</button>
+      </div>
+    </footer>
+  </div>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <dialog id="dlg-start" class="dlg">
+    <div class="dlg-body">
+      <h2 data-i18n="startTitle">يلا نلعب بصرة</h2>
+      <p class="muted" data-i18n="guestNote">لعب كضيف من غير تسجيل.</p>
+      <p class="muted small" id="start-summary"></p>
+      <div class="dlg-actions">
+        <button id="btn-start" class="btn primary" data-i18n="startBtn">ابدأ اللعب</button>
+      </div>
+    </div>
+  </dialog>
+
+  <dialog id="dlg-settings" class="dlg">
+    <form method="dialog" class="dlg-body">
+      <h2 data-i18n="settings">الإعدادات</h2>
+      <label class="row">
+        <span data-i18n="language">اللغة</span>
+        <select id="set-lang">
+          <option value="ar">العربية</option>
+          <option value="en">English</option>
+        </select>
+      </label>
+      <label class="row">
+        <span data-i18n="theme">شكل الطاولة</span>
+        <select id="set-theme">
+          <option value="royal" data-i18n="themeRoyal">أخضر ملكي</option>
+          <option value="night" data-i18n="themeNight">أزرق ليلي</option>
+          <option value="charcoal" data-i18n="themeCharcoal">فحمي</option>
+          <option value="fun" data-i18n="themeFun">ألوان مرحة</option>
+        </select>
+      </label>
+      <label class="row">
+        <span data-i18n="difficulty">مستوى الكمبيوتر</span>
+        <select id="set-diff">
+          <option value="easy" data-i18n="easy">مبتدئ</option>
+          <option value="medium" data-i18n="medium">متوسط</option>
+          <option value="hard" data-i18n="hard">محترف</option>
+        </select>
+      </label>
+      <label class="row">
+        <span data-i18n="targetScore">هدف النقاط</span>
+        <select id="set-target">
+          <option value="100">100</option>
+          <option value="150">150</option>
+          <option value="200">200</option>
+          <option value="500">500</option>
+          <option value="open" data-i18n="open">مفتوح</option>
+        </select>
+      </label>
+      <label class="row">
+        <span data-i18n="cardNames">أسماء الأوراق</span>
+        <select id="set-labels">
+          <option value="ar" data-i18n="labelsAr">عربي</option>
+          <option value="intl" data-i18n="labelsIntl">دولي</option>
+          <option value="both" data-i18n="labelsBoth">الاتنين</option>
+        </select>
+      </label>
+      <p class="muted small" data-i18n="guestNote">لعب كضيف من غير تسجيل.</p>
+      <div class="dlg-actions">
+        <button value="close" class="btn primary" data-i18n="close">قفل</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="dlg-round" class="dlg">
+    <div class="dlg-body">
+      <h2 id="round-title"></h2>
+      <table class="score-table">
+        <thead>
+          <tr><th></th><th data-i18n="you">أنت</th><th data-i18n="computer">الكمبيوتر</th></tr>
+        </thead>
+        <tbody>
+          <tr><td data-i18n="cardsLabel">أوراق</td><td id="rr-cards-you">0</td><td id="rr-cards-ai">0</td></tr>
+          <tr><td data-i18n="cardPoints">نقاط الأوراق</td><td id="rr-cp-you">0</td><td id="rr-cp-ai">0</td></tr>
+          <tr><td data-i18n="basraPoints">نقاط البصائر</td><td id="rr-bp-you">0</td><td id="rr-bp-ai">0</td></tr>
+          <tr class="total"><td data-i18n="roundTotal">مجموع الجولة</td><td id="rr-tp-you">0</td><td id="rr-tp-ai">0</td></tr>
+        </tbody>
+      </table>
+      <p class="muted small" id="round-note"></p>
+      <div class="dlg-actions">
+        <button id="btn-next-round" class="btn primary" data-i18n="nextRound">الجولة الجاية</button>
+      </div>
+    </div>
+  </dialog>
+
+  <dialog id="dlg-end" class="dlg">
+    <div class="dlg-body">
+      <h2 data-i18n="matchOver">المباراة خلصت</h2>
+      <p class="verdict" id="end-verdict"></p>
+      <p class="muted" id="end-score"></p>
+      <div class="dlg-actions">
+        <button id="btn-again" class="btn primary" data-i18n="playAgain">مباراة جديدة</button>
+      </div>
+    </div>
+  </dialog>
+
+  <dialog id="dlg-help" class="dlg">
+    <div class="dlg-body">
+      <h2 data-i18n="rulesTitle">قواعد سريعة</h2>
+      <p class="rules-text" data-i18n="rulesBody"></p>
+      <p class="muted small" data-i18n="suitNames"></p>
+      <div class="dlg-actions">
+        <button value="close" class="btn primary" data-i18n="close">قفل</button>
+      </div>
+    </div>
+  </dialog>
+
+  <script type="module" src="assets/js/app.js"></script>
+</body>
+</html>

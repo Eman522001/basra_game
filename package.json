@@ -1,0 +1,11 @@
+{
+  "name": "basra-game",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "description": "لعبة البصرة المصرية — Egyptian Basra card game (web, single player vs computer)",
+  "scripts": {
+    "test": "node test/rules.test.mjs",
+    "serve": "python3 -m http.server 8080"
+  }
+}
