@@ -12,6 +12,8 @@ const state = {
   labels: 'both',
   difficulty: 'medium',
   target: '150',
+  mode: 'computer',
+  awaitingPass: false,
   match: null,
   selected: -1,
   lastMove: null,
@@ -57,6 +59,8 @@ function applyLang() {
 /* ---------------- match ---------------- */
 
 function newMatch() {
+  state.mode = $('set-mode')?.value || 'computer';
+  state.awaitingPass = false;
   clearTimeout(state.aiTimer);
   clearInterval(state.autoTimer);
   for (const id of ['dlg-round', 'dlg-end', 'dlg-start']) {
@@ -74,7 +78,8 @@ function newMatch() {
   state.lastMove = null;
   startRound();
   render();
-  if (state.match.turn === 1) scheduleAi();
+  if (state.mode === 'local' && state.match.turn === 1) showPassScreen();
+  else if (state.mode === 'computer' && state.match.turn === 1) scheduleAi();
 }
 
 function startRound() {
@@ -109,15 +114,16 @@ function applyMove(m, player, card, mv) {
 
 function playHuman(idx) {
   const m = state.match;
-  if (!m || m.over || m.roundOver || m.turn !== 0) return;
-  const card = m.hands[0][idx];
+  const player = state.mode === 'local' ? m?.turn : 0;
+  if (!m || m.over || m.roundOver || state.awaitingPass || (state.mode === 'computer' && m.turn !== 0)) return;
+  const card = m.hands[player][idx];
   if (!card) return;
   const mv = R.computeMove(card, m.table);
-  m.hands[0].splice(idx, 1);
-  state.lastMove = { player: 0, card, count: mv.captured.length, basra: mv.basra };
-  applyMove(m, 0, card, mv);
+  m.hands[player].splice(idx, 1);
+  state.lastMove = { player, card, count: mv.captured.length, basra: mv.basra };
+  applyMove(m, player, card, mv);
   state.selected = -1;
-  afterMove(m, 0);
+  afterMove(m, player);
 }
 
 function afterMove(m, player) {
@@ -129,7 +135,29 @@ function afterMove(m, player) {
   }
   m.turn = player === 0 ? 1 : 0;
   render();
-  if (m.turn === 1) scheduleAi();
+  if (state.mode === 'local') showPassScreen();
+  else if (m.turn === 1) scheduleAi();
+}
+
+function showPassScreen() {
+  const m = state.match;
+  if (!m || state.mode !== 'local' || m.over || m.roundOver) return;
+  state.awaitingPass = true;
+  state.selected = -1;
+  $('pass-player').textContent = t('playerTurn', { n: m.turn + 1 });
+  $('dlg-pass').showModal();
+  render();
+}
+
+function readyForTurn() {
+  state.awaitingPass = false;
+  if ($('dlg-pass').open) $('dlg-pass').close();
+  render();
+}
+
+function playerName(player) {
+  if (state.mode === 'local') return t(player === 0 ? 'playerOne' : 'playerTwo');
+  return t(player === 0 ? 'you' : 'computer');
 }
 
 function scheduleAi() {
@@ -177,6 +205,8 @@ function finishRound() {
 function showRoundDialog(res) {
   const m = state.match;
   $('round-title').textContent = t('roundTitle', { n: m.round });
+  document.querySelectorAll('[data-round-player-label="0"]').forEach(el => el.textContent = playerName(0));
+  document.querySelectorAll('[data-round-player-label="1"]').forEach(el => el.textContent = playerName(1));
   $('rr-cards-you').textContent = res.counts[0];
   $('rr-cards-ai').textContent = res.counts[1];
   $('rr-cp-you').textContent = res.cardPts[0];
@@ -224,7 +254,8 @@ function advanceRound() {
   if (m.nextStarter !== null && m.nextStarter !== undefined) m.starter = m.nextStarter;
   startRound();
   render();
-  if (m.turn === 1) scheduleAi();
+  if (state.mode === 'local' && m.turn === 1) showPassScreen();
+  else if (state.mode === 'computer' && m.turn === 1) scheduleAi();
 }
 
 function endMatch() {
@@ -305,8 +336,10 @@ function cardEl(card, inHand) {
 
 function currentPreview() {
   const m = state.match;
-  if (!m || state.selected < 0) return null;
-  const card = m.hands[0][state.selected];
+  if (!m || state.selected < 0 || state.awaitingPass) return null;
+  const player = state.mode === 'local' ? m.turn : 0;
+  if (state.mode === 'computer' && m.turn !== 0) return null;
+  const card = m.hands[player][state.selected];
   if (!card) return null;
   return { card, mv: R.computeMove(card, m.table) };
 }
@@ -317,6 +350,10 @@ function render() {
 
   $('score-you').textContent = on ? m.scores[0] : 0;
   $('score-ai').textContent = on ? m.scores[1] : 0;
+  document.querySelectorAll('[data-player-label="0"]').forEach(el => el.textContent = playerName(0));
+  document.querySelectorAll('[data-player-label="1"]').forEach(el => el.textContent = playerName(1));
+  $('ai-side').classList.toggle('hidden-hand', state.mode === 'local' && (!on || m.turn !== 1 || state.awaitingPass));
+  $('me-side').classList.toggle('hidden-hand', state.mode === 'local' && (!on || m.turn !== 0 || state.awaitingPass));
   $('pill-round').textContent = on ? t('round', { n: m.round }) : '—';
   $('pill-deck').textContent = on ? t('deck', { n: m.deck.length }) : '—';
   $('pill-target').textContent = on
@@ -334,7 +371,7 @@ function render() {
 
   const tableArea = $('table-area');
   tableArea.textContent = '';
-  const myTurn = on && !m.roundOver && !m.over && m.turn === 0;
+  const myTurn = on && !m.roundOver && !m.over && !state.awaitingPass && (state.mode === 'local' || m.turn === 0);
   tableArea.classList.toggle('is-turn-me', myTurn);
   tableArea.classList.toggle('is-turn-ai', on && !m.roundOver && m.turn === 1);
   if (on) {
@@ -347,7 +384,7 @@ function render() {
 
   const me = $('me-hand');
   me.textContent = '';
-  if (on) {
+  if (on && !state.awaitingPass && (state.mode === 'computer' || m.turn === 0)) {
     m.hands[0].forEach((c, i) => {
       const el = cardEl(c, true);
       if (i === state.selected) el.classList.add('selected');
@@ -359,21 +396,31 @@ function render() {
 
   const ai = $('ai-hand');
   ai.textContent = '';
-  if (on) {
-    for (let i = 0; i < m.hands[1].length; i++) {
-      const back = document.createElement('div');
-      back.className = 'card back mini';
-      ai.append(back);
+  if (on && !state.awaitingPass) {
+    if (state.mode === 'local' && m.turn === 1) {
+      m.hands[1].forEach((c, i) => {
+        const el = cardEl(c, true);
+        if (i === state.selected) el.classList.add('selected');
+        el.disabled = !myTurn;
+        el.addEventListener('click', () => onCardTap(i));
+        ai.append(el);
+      });
+    } else {
+      for (let i = 0; i < m.hands[1].length; i++) {
+        const back = document.createElement('div');
+        back.className = 'card back mini';
+        ai.append(back);
+      }
     }
   }
 
   const banner = $('turn-banner');
   if (on && state.lastMove) {
     const lm = state.lastMove;
-    const key = lm.player === 0
-      ? (lm.count ? 'youPlayed' : 'youPlayedNone')
-      : (lm.count ? 'aiPlayed' : 'aiPlayedNone');
-    banner.textContent = t(key, { card: cardText(lm.card), n: lm.count });
+    const key = state.mode === 'local'
+      ? (lm.count ? 'localPlayed' : 'localPlayedNone')
+      : (lm.player === 0 ? (lm.count ? 'youPlayed' : 'youPlayedNone') : (lm.count ? 'aiPlayed' : 'aiPlayedNone'));
+    banner.textContent = t(key, { player: playerName(lm.player), card: cardText(lm.card), n: lm.count });
   } else {
     banner.textContent = '';
   }
@@ -381,7 +428,8 @@ function render() {
   let status = '';
   if (!on) status = '';
   else if (m.over || m.roundOver) status = '';
-  else if (m.turn === 1) status = t('aiThinking');
+  else if (state.awaitingPass) status = t('passDevice');
+  else if (state.mode === 'computer' && m.turn === 1) status = t('aiThinking');
   else if (preview) {
     const n = preview.mv.captured.length;
     const head = n === 0 ? t('willTakeNothing')
@@ -401,7 +449,7 @@ function render() {
 
 function onCardTap(idx) {
   const m = state.match;
-  if (!m || m.turn !== 0 || m.roundOver || m.over) return;
+  if (!m || m.roundOver || m.over || state.awaitingPass || (state.mode === 'computer' && m.turn !== 0)) return;
   if (state.selected === idx) {
     playHuman(idx);
     return;
@@ -421,10 +469,11 @@ function toast(msg) {
 function updateStartSummary() {
   const diff = t(state.difficulty);
   const tgt = state.target === 'open' ? t('openTarget') : t('target', { n: state.target });
-  $('start-summary').textContent = t('difficulty') + ': ' + diff + ' · ' + t('targetScore') + ': ' + tgt;
+  $('start-summary').textContent = (state.mode === 'local' ? t('localMode') : t('computerMode')) + ' · ' + t('targetScore') + ': ' + tgt;
 }
 
 function syncSettingsInputs() {
+  $('set-mode').value = state.mode;
   $('set-lang').value = state.lang;
   $('set-theme').value = state.theme;
   $('set-diff').value = state.difficulty;
@@ -441,6 +490,8 @@ function bindUi() {
   });
   $('btn-finish').addEventListener('click', () => endMatch());
   $('btn-next-round').addEventListener('click', () => advanceRound());
+  $('btn-ready').addEventListener('click', readyForTurn);
+  $('set-mode').addEventListener('change', updateStartSummary);
 
   $('btn-settings').addEventListener('click', () => {
     syncSettingsInputs();

@@ -23,12 +23,12 @@
 
       <div class="scoreboard">
         <div class="score me">
-          <span class="lbl" data-i18n="you">أنت</span>
+          <span class="lbl" data-player-label="0" data-i18n="you">أنت</span>
           <b id="score-you">0</b>
         </div>
         <span class="vs">·</span>
         <div class="score ai">
-          <span class="lbl" data-i18n="computer">الكمبيوتر</span>
+          <span class="lbl" data-player-label="1" data-i18n="computer">الكمبيوتر</span>
           <b id="score-ai">0</b>
         </div>
       </div>
@@ -42,7 +42,7 @@
     <main class="board">
       <section class="side ai-side" id="ai-side">
         <div class="side-head">
-          <span class="who" data-i18n="computer">الكمبيوتر</span>
+          <span class="who" data-player-label="1" data-i18n="computer">الكمبيوتر</span>
           <span class="pills">
             <span class="pill"><span data-i18n="cardsLabel">أوراق</span> <b id="pill-ai-cards">0</b></span>
             <span class="pill"><span data-i18n="basrasLabel">بصائر</span> <b id="pill-ai-basras">0</b></span>
@@ -63,7 +63,7 @@
 
       <section class="side me-side" id="me-side">
         <div class="side-head">
-          <span class="who" data-i18n="you">أنت</span>
+          <span class="who" data-player-label="0" data-i18n="you">أنت</span>
           <span class="pills">
             <span class="pill"><span data-i18n="cardsLabel">أوراق</span> <b id="pill-me-cards">0</b></span>
             <span class="pill"><span data-i18n="basrasLabel">بصائر</span> <b id="pill-me-basras">0</b></span>
@@ -85,10 +85,20 @@
 
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
 
+  <dialog id="dlg-pass" class="dlg pass-dialog">
+    <div class="dlg-body">
+      <h2 data-i18n="passTitle">سلّم الجهاز</h2>
+      <p class="muted" id="pass-player"></p>
+      <p data-i18n="passInstruction">أخفينا الأوراق. سلّم الجهاز للاعب التالي، ولا تعرض أوراقك إلا بعد أن يصبح مستعدًا.</p>
+      <div class="dlg-actions"><button id="btn-ready" class="btn primary" data-i18n="readyBtn">أنا جاهز</button></div>
+    </div>
+  </dialog>
+
   <dialog id="dlg-start" class="dlg">
     <div class="dlg-body">
       <h2 data-i18n="startTitle">يلا نلعب بصرة</h2>
       <p class="muted" data-i18n="guestNote">لعب كضيف من غير تسجيل.</p>
+      <label class="row"><span data-i18n="gameMode">نمط اللعب</span><select id="set-mode"><option value="computer" data-i18n="computerMode">ضد الكمبيوتر</option><option value="local" data-i18n="localMode">لاعبان على نفس الجهاز</option></select></label>
       <p class="muted small" id="start-summary"></p>
       <div class="dlg-actions">
         <button id="btn-start" class="btn primary" data-i18n="startBtn">ابدأ اللعب</button>
@@ -153,7 +163,7 @@
       <h2 id="round-title"></h2>
       <table class="score-table">
         <thead>
-          <tr><th></th><th data-i18n="you">أنت</th><th data-i18n="computer">الكمبيوتر</th></tr>
+          <tr><th></th><th data-round-player-label="0" data-i18n="you">أنت</th><th data-round-player-label="1" data-i18n="computer">الكمبيوتر</th></tr>
         </thead>
         <tbody>
           <tr><td data-i18n="cardsLabel">أوراق</td><td id="rr-cards-you">0</td><td id="rr-cards-ai">0</td></tr>

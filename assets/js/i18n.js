@@ -4,6 +4,11 @@ import { SUITS } from './rules.js';
 const STR = {
   ar: {
     title: 'بصرة',
+    gameMode: 'نمط اللعب', computerMode: 'ضد الكمبيوتر', localMode: 'لاعبان على نفس الجهاز',
+    playerOne: 'اللاعب الأول', playerTwo: 'اللاعب الثاني', playerTurn: 'الدور الآن: اللاعب {n}',
+    passTitle: 'سلّم الجهاز', passInstruction: 'أخفينا الأوراق. سلّم الجهاز للاعب التالي، ولا تعرض أوراقك إلا بعد أن يصبح مستعدًا.',
+    readyBtn: 'أنا جاهز', passDevice: 'مرّر الجهاز للاعب التالي.',
+    localPlayed: '{player} لعب {card} · أخد {n}', localPlayedNone: '{player} لعب {card} · مفيش أكل',
     subtitle: 'لعبة البصرة المصرية',
     youPlayed: 'لعبت {card} · أخدت {n}',
     youPlayedNone: 'لعبت {card} · مفيش أكل',
@@ -81,6 +86,11 @@ const STR = {
   },
   en: {
     title: 'Basra',
+    gameMode: 'Game mode', computerMode: 'Play against computer', localMode: 'Two players on this device',
+    playerOne: 'Player 1', playerTwo: 'Player 2', playerTurn: 'Now playing: Player {n}',
+    passTitle: 'Pass the device', passInstruction: 'Hands are hidden. Pass the device to the next player; their cards appear only when they are ready.',
+    readyBtn: "I'm ready", passDevice: 'Pass the device to the next player.',
+    localPlayed: '{player} played {card} · took {n}', localPlayedNone: '{player} played {card} · no capture',
     subtitle: 'Egyptian Basra',
     youPlayed: 'You played {card} · took {n}',
     youPlayedNone: 'You played {card} · no capture',

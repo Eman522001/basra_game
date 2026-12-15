@@ -449,3 +449,7 @@ body {
 @media (prefers-reduced-motion: reduce) {
   * { animation: none !important; transition: none !important; }
 }
+
+/* Pass-device local play: conceal the inactive player's cards without shifting the table. */
+.hidden-hand { visibility: hidden; }
+.pass-dialog { z-index: 30; }
