@@ -1,7 +1,7 @@
 name: Test Basra
 on:
   push:
-    branches: [feature/local-two-player]
+    branches: [main, feature/local-two-player]
   pull_request:
     branches: [main]
 jobs:
