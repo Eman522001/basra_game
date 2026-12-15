@@ -1,7 +1,7 @@
 /* Basra — clean, mobile-first table */
 :root {
   --radius: 14px;
-  --card-w: clamp(58px, 16.2vw, 84px);
+  --card-w: clamp(62px, 17.2vw, 88px);
   --card-radius: 8px;
   --font: "Segoe UI", "Noto Naskh Arabic", "Tahoma", system-ui, -apple-system, sans-serif;
 }
@@ -226,21 +226,21 @@ body {
 }
 
 /* ---------- traditional playing cards ---------- */
-.card{position:relative;width:var(--card-w);aspect-ratio:5/7;flex:0 0 auto;overflow:hidden;border-radius:8px;border:1px solid #d8d0bd;background:linear-gradient(135deg,#fffefa 0%,#f8f5ec 52%,#fff 100%);color:#18202a;padding:4px;display:block;direction:ltr;cursor:pointer;font-family:Georgia,"Times New Roman",serif;box-shadow:0 3px 8px rgba(0,0,0,.38),inset 0 0 0 1px rgba(255,255,255,.9);transition:transform .12s ease,box-shadow .12s ease;animation:drop .18s ease-out;-webkit-appearance:none;appearance:none}
+ .card{position:relative;width:var(--card-w);aspect-ratio:5/7;flex:0 0 auto;overflow:hidden;border-radius:8px;border:1px solid #d8d0bd;background:linear-gradient(135deg,#fffefa 0%,#f8f5ec 52%,#fff 100%);color:#18202a;padding:3px;display:block;direction:ltr;cursor:pointer;font-family:Georgia,"Times New Roman",serif;box-shadow:0 3px 8px rgba(0,0,0,.38),inset 0 0 0 1px rgba(255,255,255,.9);transition:transform .12s ease,box-shadow .12s ease;animation:drop .18s ease-out;-webkit-appearance:none;appearance:none}
 .card.red{color:#c51f36}.card.black{color:#172333}
 @keyframes drop{from{transform:translateY(-5px) scale(.97);opacity:.45}to{transform:none;opacity:1}}
-.card-corner{position:absolute;z-index:2;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:.88;width:22%;min-width:13px;font-family:Georgia,"Times New Roman",serif;font-weight:800;text-align:center}
-.corner-top{top:4px;left:4px}.corner-bottom{right:4px;bottom:4px;transform:rotate(180deg)}
-.card-corner b{font-size:clamp(16px,4.8vw,23px);letter-spacing:-.8px}
-.corner-suit{font-family:Arial,sans-serif;font-size:clamp(12px,3.7vw,18px);line-height:1;margin-top:2px}
-.pip-grid{position:absolute;inset:7% 9%}
-.pip-symbol{position:absolute;transform:translate(-50%,-50%);font-family:"Times New Roman",serif;font-size:clamp(17px,5.2vw,26px);line-height:1;font-weight:700}
+ .card-corner{position:absolute;z-index:2;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;line-height:.94;width:19%;min-width:12px;font-family:Georgia,"Times New Roman",serif;font-weight:800;text-align:center}
+.corner-top{top:5px;left:5px}.corner-bottom{right:5px;bottom:5px;transform:rotate(180deg)}
+.card-corner b{font-size:clamp(14px,4vw,19px);letter-spacing:-.35px}
+.corner-suit{font-family:Arial,sans-serif;font-size:clamp(10px,3vw,14px);line-height:1;margin-top:0}
+.pip-grid{position:absolute;inset:10% 13%}
+.pip-symbol{position:absolute;transform:translate(-50%,-50%);font-family:"Times New Roman",serif;font-size:clamp(14px,4.2vw,21px);line-height:1;font-weight:700}
 .pip-symbol.pip-inverted{transform:translate(-50%,-50%) rotate(180deg)}
-.number-card:has(.pip-symbol:first-child:last-child) .pip-symbol{font-size:clamp(34px,10vw,48px)}
-.court-frame{position:absolute;inset:19% 10% 18%;border:1px solid currentColor;border-radius:4px;background:repeating-linear-gradient(135deg,rgba(198,160,83,.12) 0 3px,transparent 3px 7px),#fffdf6;display:grid;place-items:center;overflow:hidden}
+.number-card:has(.pip-symbol:first-child:last-child) .pip-symbol{font-size:clamp(28px,8vw,38px)}
+.court-frame{position:absolute;inset:21% 13% 20%;border:1px solid currentColor;border-radius:4px;background:repeating-linear-gradient(135deg,rgba(198,160,83,.12) 0 3px,transparent 3px 7px),#fffdf6;display:grid;place-items:center;overflow:hidden}
 .court-art{width:100%;height:100%;display:block}
-.court-card .card-corner b{font-size:clamp(15px,4.4vw,21px)}
-.card .c-name{position:absolute;z-index:3;bottom:4px;left:25%;width:50%;text-align:center;font-family:var(--font);font-size:clamp(7px,1.9vw,9px);font-weight:700;color:#544b3d;background:rgba(255,255,255,.84);border-radius:3px}
+.court-card .card-corner b{font-size:clamp(14px,3.8vw,18px)}
+.card .c-name{position:absolute;z-index:3;bottom:3px;left:25%;width:50%;text-align:center;font-family:var(--font);font-size:clamp(6px,1.7vw,8px);font-weight:700;color:#544b3d;background:rgba(255,255,255,.84);border-radius:3px}
 .card.in-hand:hover{transform:translateY(-4px)}.card.in-hand:active{transform:translateY(-2px) scale(.97)}
 .card.will-take{box-shadow:0 0 0 2px var(--gold),0 0 12px rgba(217,182,74,.6)}.card.dim{opacity:.55}
 .card.back{background:repeating-linear-gradient(45deg,#17324a 0 5px,#1d3f5c 5px 10px),#17324a;border:3px double #d3b56a;cursor:default}
@@ -360,7 +360,7 @@ body {
 .verdict { font-size: 20px; font-weight: 700; color: var(--gold); margin: 0; }
 
 @media (max-width: 380px) {
-  :root { --card-w: clamp(54px, 15vw, 62px); }
+  :root { --card-w: clamp(58px, 16vw, 66px); }
   .brand-text .sub { display: none; }
   .btn { padding: 8px 12px; font-size: 12px; }
 }
