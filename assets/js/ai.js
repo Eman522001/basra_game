@@ -44,9 +44,21 @@ function smallTableRisk(table) {
   return 0;
 }
 
-// Easy: pick at random among all playable cards.
-function pickEasy(hand) {
-  return Math.floor(Math.random() * hand.length);
+// Never burn a Jack or komi while an ordinary card is available.
+// A special card that actually captures cards remains a valid choice.
+function eligibleMoveIndices(hand, table) {
+  const hasOrdinaryCard = hand.some(card => card.r !== 11 && !isKomi(card));
+  const indices = hand.map((card, i) => ({ card, i })).filter(({ card }) => {
+    if (!hasOrdinaryCard || (card.r !== 11 && !isKomi(card))) return true;
+    return computeMove(card, table).captured.length > 0;
+  }).map(({ i }) => i);
+  return indices.length ? indices : hand.map((_, i) => i);
+}
+
+// Easy: pick at random among the eligible cards.
+function pickEasy(hand, table) {
+  const eligible = eligibleMoveIndices(hand, table);
+  return eligible[Math.floor(Math.random() * eligible.length)];
 }
 
 // Medium: greedy on the immediate gain, with a light check on what it leaves behind.
@@ -54,7 +66,8 @@ function pickMedium({ hand, table, captured }) {
   const unseen = unseenCards(table, hand, captured);
   let best = 0;
   let bestScore = -Infinity;
-  hand.forEach((card, i) => {
+  eligibleMoveIndices(hand, table).forEach((i) => {
+    const card = hand[i];
     const mv = computeMove(card, table);
     const next = afterMoveTable(table, mv, card);
     let score = mv.captured.length * 1.6;
@@ -78,7 +91,8 @@ function pickHard({ hand, table, captured, deckCount }) {
   let best = 0;
   let bestScore = -Infinity;
 
-  hand.forEach((card, i) => {
+  eligibleMoveIndices(hand, table).forEach((i) => {
+    const card = hand[i];
     const mv = computeMove(card, table);
     const next = afterMoveTable(table, mv, card);
     const gain = mv.captured.length;
@@ -112,7 +126,7 @@ function pickHard({ hand, table, captured, deckCount }) {
 
 export function chooseMove({ hand, table, captured, deckCount = 0, difficulty = 'medium' }) {
   if (!hand || !hand.length) return null;
-  if (difficulty === 'easy') return pickEasy(hand);
+  if (difficulty === 'easy') return pickEasy(hand, table);
   if (difficulty === 'hard') return pickHard({ hand, table, captured, deckCount });
   return pickMedium({ hand, table, captured });
 }
