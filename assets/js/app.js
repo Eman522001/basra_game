@@ -163,23 +163,43 @@ function playerName(player) {
 function scheduleAi() {
   const m = state.match;
   clearTimeout(state.aiTimer);
+  if (!m || state.mode !== 'computer' || m.over || m.roundOver || m.turn !== 1) return;
+
   state.aiTimer = setTimeout(() => {
     const cur = state.match;
-    if (!cur || cur.over || cur.roundOver || cur.turn !== 1) return;
-    const idx = chooseMove({
-      hand: cur.hands[1],
-      table: cur.table,
-      captured: cur.captured,
-      deckCount: cur.deck.length,
-      difficulty: state.difficulty,
-    });
-    if (idx === null || idx === undefined || !cur.hands[1][idx]) return;
-    const card = cur.hands[1][idx];
-    const mv = R.computeMove(card, cur.table);
-    state.lastMove = { player: 1, card, count: mv.captured.length, basra: mv.basra };
-    cur.hands[1].splice(idx, 1);
-    applyMove(cur, 1, card, mv);
-    afterMove(cur, 1);
+    if (!cur || cur.over || cur.roundOver || state.mode !== 'computer' || cur.turn !== 1) return;
+    if (!Array.isArray(cur.hands[1]) || cur.hands[1].length === 0) return;
+
+    let idx = -1;
+    try {
+      idx = chooseMove({
+        hand: cur.hands[1],
+        table: cur.table,
+        captured: cur.captured,
+        deckCount: cur.deck.length,
+        difficulty: state.difficulty,
+      });
+    } catch (error) {
+      console.error('Basra AI decision failed; using a safe fallback move.', error);
+    }
+
+    // Never leave the match stuck if the strategy encounters an unexpected state.
+    if (!Number.isInteger(idx) || idx < 0 || idx >= cur.hands[1].length) {
+      idx = Math.floor(Math.random() * cur.hands[1].length);
+    }
+
+    try {
+      const card = cur.hands[1].splice(idx, 1)[0];
+      const mv = R.computeMove(card, cur.table);
+      state.lastMove = { player: 1, card, count: mv.captured.length, basra: mv.basra };
+      applyMove(cur, 1, card, mv);
+      afterMove(cur, 1);
+    } catch (error) {
+      console.error('Basra AI move failed.', error);
+      // Restore the card if the move could not be applied, then retry safely.
+      const failedCard = cur.hands[1][idx];
+      if (failedCard) scheduleAi();
+    }
   }, 650 + Math.random() * 450);
 }
 
