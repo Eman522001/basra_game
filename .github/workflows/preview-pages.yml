@@ -1,9 +1,9 @@
-name: Preview Basra on GitHub Pages
+name: Deploy Basra to GitHub Pages
 
 on:
   push:
     branches:
-      - feature/local-two-player
+      - main
   workflow_dispatch:
 
 permissions:
@@ -12,7 +12,7 @@ permissions:
   id-token: write
 
 concurrency:
-  group: basra-preview
+  group: basra-production
   cancel-in-progress: true
 
 jobs:
@@ -22,16 +22,16 @@ jobs:
       url: ${{ steps.deployment.outputs.page_url }}
     runs-on: ubuntu-latest
     steps:
-      - name: Check out preview branch
+      - name: Check out the official main branch
         uses: actions/checkout@v4
         with:
-          ref: feature/local-two-player
+          ref: main
       - name: Configure Pages
         uses: actions/configure-pages@v5
-      - name: Upload static site
+      - name: Upload the official site
         uses: actions/upload-pages-artifact@v3
         with:
           path: .
-      - name: Publish preview
+      - name: Publish the official site
         id: deployment
         uses: actions/deploy-pages@v4
