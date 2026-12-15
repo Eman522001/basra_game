@@ -28,14 +28,14 @@ export function shuffle(deck, rng = Math.random) {
   return d;
 }
 
-// Deal: 4 cards to each player, 4 face up on the table, no Jack among the first four.
+// Deal: 4 cards to each player and 4 face up on the table; the opening table excludes Jacks and the 7♦ komi.
 export function dealRound(rng = Math.random) {
   const deck = shuffle(newDeck(), rng);
   const table = [];
   let guard = 0;
   while (table.length < 4 && guard++ < 500) {
     const c = deck.pop();
-    if (c.r === 11) { deck.unshift(c); continue; }
+    if (c.r === 11 || isKomi(c)) { deck.unshift(c); continue; }
     table.push(c);
   }
   const hands = [[], []];
@@ -90,10 +90,12 @@ export function computeMove(card, table) {
     // Komi (7♦) eats everything too, and can score a basra on a small table.
     captured.push(...table);
     if (table.length > 0) {
-      // A small table (10 or less) scores a basra, and so does one picture.
-      // Two different pictures are the only thing that blocks a komi basra.
-      const imageRanks = new Set(images.map((c) => c.r));
-      if (imageRanks.size <= 1 && sumValues(numerics) <= 10) basra = 'komi';
+      // A komi basra is either exactly one picture by itself,
+      // or a numeric-only table whose total is 10 or less. Mixing pictures
+      // and numeric cards never scores a basra.
+      const lonePicture = images.length === 1 && numerics.length === 0;
+      const smallNumericOnlyTable = images.length === 0 && numerics.length > 0 && sumValues(numerics) <= 10;
+      if (lonePicture || smallNumericOnlyTable) basra = 'komi';
     }
   } else if (isImage(card)) {
     // Q / K eat the cards of the same rank only.
