@@ -216,6 +216,7 @@ body {
   position: relative;
 }
 .table-area.is-turn-me { box-shadow: inset 0 0 0 1px var(--gold), inset 0 0 40px rgba(0, 0, 0, 0.35); }
+.table-area.initial-deal { display: grid; grid-template-columns: repeat(2, var(--card-w)); grid-auto-rows: auto; justify-content: center; align-content: center; }
 .table-area.is-turn-ai { opacity: 0.92; }
 
 .turn-banner {
