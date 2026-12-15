@@ -390,8 +390,6 @@ function cardEl(card,inHand) {
     el.append(grid);
   }
   el.append(corner('corner-bottom'));
-  const cap=cardCaption(card,state.labels);
-  if(cap&&card.r>=11){const name=document.createElement('span');name.className='c-name';name.textContent=cap;el.append(name);}
   return el;
 }
 
