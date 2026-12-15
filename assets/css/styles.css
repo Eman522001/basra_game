@@ -227,7 +227,7 @@ body {
 }
 
 /* ---------- traditional playing cards ---------- */
- .card{position:relative;width:var(--card-w);aspect-ratio:5/7;flex:0 0 auto;overflow:hidden;border-radius:8px;border:1px solid #d8d0bd;background:linear-gradient(135deg,#fffefa 0%,#f8f5ec 52%,#fff 100%);color:#18202a;padding:3px;display:block;direction:ltr;cursor:pointer;font-family:Georgia,"Times New Roman",serif;box-shadow:0 3px 8px rgba(0,0,0,.38),inset 0 0 0 1px rgba(255,255,255,.9);transition:transform .12s ease,box-shadow .12s ease;animation:drop .18s ease-out;-webkit-appearance:none;appearance:none}
+ .card{position:relative;width:var(--card-w);aspect-ratio:5/7;flex:0 0 auto;overflow:hidden;border-radius:8px;border:1px solid #d8d0bd;background:linear-gradient(135deg,#fffefa 0%,#f8f5ec 52%,#fff 100%);color:#18202a;padding:3px;display:block;direction:ltr;cursor:pointer;font-family:Georgia,"Times New Roman",serif;box-shadow:0 3px 8px rgba(0,0,0,.38),inset 0 0 0 1px rgba(255,255,255,.9);transition:transform .12s ease,box-shadow .12s ease;-webkit-appearance:none;appearance:none}
 .card.red{color:#c51f36}.card.black{color:#172333}
 @keyframes drop{from{transform:translateY(-5px) scale(.97);opacity:.45}to{transform:none;opacity:1}}
  .card-corner{position:absolute;z-index:3;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;line-height:.94;padding:0;font-family:Georgia,"Times New Roman",serif;font-weight:800;text-align:center}
@@ -381,3 +381,45 @@ body {
 /* Pass-device local play: conceal the inactive player's cards without shifting the table. */
 .hidden-hand { visibility: hidden; }
 .pass-dialog { z-index: 30; }
+
+
+/* Real-time table feedback: sequential dealing, visible plays, captures and turn ownership. */
+@keyframes deal-in {
+  0% { opacity: .25; transform: translateY(-18px) scale(.9) rotate(-3deg); }
+  70% { opacity: 1; transform: translateY(2px) scale(1.02) rotate(.5deg); }
+  100% { opacity: 1; transform: none; }
+}
+@keyframes play-in {
+  0% { opacity: .2; transform: translateY(24px) scale(.88) rotate(3deg); }
+  75% { opacity: 1; transform: translateY(-3px) scale(1.03); }
+  100% { opacity: 1; transform: none; }
+}
+.card.dealt { animation: deal-in .32s cubic-bezier(.2,.8,.25,1) both; }
+.card.played-preview {
+  z-index: 4;
+  animation: play-in .28s cubic-bezier(.2,.8,.25,1) both;
+  box-shadow: 0 7px 20px rgba(0,0,0,.48), 0 0 0 2px var(--gold);
+}
+.card.being-taken {
+  opacity: .34;
+  filter: grayscale(.85) brightness(.78);
+  transform: scale(.94);
+  box-shadow: 0 0 0 1px rgba(255,255,255,.3), 0 2px 5px rgba(0,0,0,.2);
+  transition: opacity .35s ease, filter .35s ease, transform .35s ease, box-shadow .35s ease;
+}
+.side .who { transition: color .2s ease, text-shadow .2s ease; }
+.side.active-player .who {
+  color: var(--gold);
+  font-weight: 800;
+  text-shadow: 0 0 10px rgba(217,182,74,.35);
+}
+.side.active-player .hand {
+  border-radius: 12px;
+  box-shadow: 0 0 0 1px var(--gold), 0 0 14px rgba(217,182,74,.16);
+  background: rgba(217,182,74,.035);
+  transition: box-shadow .25s ease, background .25s ease;
+}
+.table-area.is-turn-ai {
+  opacity: 1;
+  box-shadow: inset 0 0 0 1px var(--gold), inset 0 0 40px rgba(0,0,0,.35), 0 0 12px rgba(217,182,74,.12);
+}
