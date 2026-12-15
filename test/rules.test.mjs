@@ -29,14 +29,14 @@ test('deck is 52 cards, no jokers', () => {
   assert.equal(new Set(d.map(R.cardId)).size, 52);
 });
 
-test('deal gives 4 each, 4 on the table, and no jack on the table', () => {
+test('deal gives 4 each, 4 on the table, and no Jack or komi on the opening table', () => {
   for (let i = 0; i < 200; i++) {
     const { deck, table, hands } = R.dealRound();
     assert.equal(table.length, 4);
     assert.equal(hands[0].length, 4);
     assert.equal(hands[1].length, 4);
     assert.equal(deck.length, 40);
-    assert.ok(table.every((c) => c.r !== 11), 'table has a jack');
+    assert.ok(table.every((c) => c.r !== 11 && !R.isKomi(c)), 'table has a Jack or komi');
     const all = [...deck, ...table, ...hands[0], ...hands[1]];
     assert.equal(new Set(all.map(R.cardId)).size, 52);
   }
@@ -85,8 +85,8 @@ test('jack takes everything, and a lone jack is a 20 point basra', () => {
   assert.equal(lone.points, 20);
 });
 
-test('komi (7♦) takes everything and scores a basra on a small table', () => {
-  const mv = R.computeMove(D(7), [S(2), S(3), C(13, 3)]);
+test('komi (7♦) takes everything and scores a basra on a numeric-only table of 10 or less', () => {
+  const mv = R.computeMove(D(7), [S(2), S(3), S(5)]);
   assert.equal(mv.captured.length, 3);
   assert.equal(mv.basra, 'komi');
   assert.equal(mv.points, 10);
@@ -101,6 +101,12 @@ test('komi with a big table takes all but scores no basra', () => {
 test('komi on one picture is a basra, on two different pictures it is not', () => {
   assert.equal(R.computeMove(D(7), [C(12, 3)]).basra, 'komi');
   assert.equal(R.computeMove(D(7), [C(12, 3), C(13, 2)]).basra, null);
+});
+
+test('komi cannot score a basra when pictures and numeric cards are mixed', () => {
+  const mv = R.computeMove(D(7), [C(12, 3), S(2)]);
+  assert.equal(mv.captured.length, 2);
+  assert.equal(mv.basra, null);
 });
 
 test('queen takes queens only, and a lone queen is a basra', () => {
@@ -142,6 +148,16 @@ test('basra points are added on top of card points', () => {
   const res = R.scoreRound([new Array(28).fill(0), new Array(24).fill(0)], basras, false);
   assert.equal(res.basraPts[0], 30);
   assert.equal(res.roundPts[0], 55);
+});
+
+test('AI never burns a Jack or komi on an empty table while an ordinary card is available', () => {
+  const hand = [H(11), D(7), H(9)];
+  for (const difficulty of ['easy', 'medium', 'hard']) {
+    for (let i = 0; i < 30; i++) {
+      const idx = chooseMove({ hand, table: [], captured: [[], []], deckCount: 20, difficulty });
+      assert.equal(idx, 2, difficulty + ' burned a special card');
+    }
+  }
 });
 
 test('every difficulty returns a playable card', () => {
