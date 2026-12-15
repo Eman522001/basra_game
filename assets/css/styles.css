@@ -229,10 +229,10 @@ body {
  .card{position:relative;width:var(--card-w);aspect-ratio:5/7;flex:0 0 auto;overflow:hidden;border-radius:8px;border:1px solid #d8d0bd;background:linear-gradient(135deg,#fffefa 0%,#f8f5ec 52%,#fff 100%);color:#18202a;padding:3px;display:block;direction:ltr;cursor:pointer;font-family:Georgia,"Times New Roman",serif;box-shadow:0 3px 8px rgba(0,0,0,.38),inset 0 0 0 1px rgba(255,255,255,.9);transition:transform .12s ease,box-shadow .12s ease;animation:drop .18s ease-out;-webkit-appearance:none;appearance:none}
 .card.red{color:#c51f36}.card.black{color:#172333}
 @keyframes drop{from{transform:translateY(-5px) scale(.97);opacity:.45}to{transform:none;opacity:1}}
- .card-corner{position:absolute;z-index:3;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;line-height:.94;width:19%;min-width:12px;padding:3px 2px 2px;border:1px solid currentColor;border-radius:3px;background:rgba(255,255,255,.94);box-shadow:0 1px 2px rgba(0,0,0,.10);font-family:Georgia,"Times New Roman",serif;font-weight:800;text-align:center}
+ .card-corner{position:absolute;z-index:3;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;line-height:.94;padding:0;font-family:Georgia,"Times New Roman",serif;font-weight:800;text-align:center}
 .corner-top{top:5px;left:5px}.corner-bottom{right:5px;bottom:5px;transform:rotate(180deg)}
 .card-corner b{font-size:clamp(14px,4vw,19px);letter-spacing:-.35px}
-.corner-suit{font-family:Arial,sans-serif;font-size:clamp(10px,3vw,14px);line-height:1;margin-top:0}
+.corner-suit{font-family:Arial,sans-serif;font-size:clamp(7px,2vw,9px);line-height:1;margin-top:0}
 .pip-grid{position:absolute;inset:11% 15%}
 .pip-symbol{position:absolute;transform:translate(-50%,-50%);font-family:"Times New Roman",serif;font-size:clamp(14px,4.2vw,21px);line-height:1;font-weight:700}
 .pip-symbol.pip-inverted{transform:translate(-50%,-50%) rotate(180deg)}
