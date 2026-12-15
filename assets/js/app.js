@@ -483,7 +483,11 @@ function syncSettingsInputs() {
 
 function bindUi() {
   $('btn-start').addEventListener('click', () => newMatch());
-  $('btn-new').addEventListener('click', () => newMatch());
+  $('btn-new').addEventListener('click', () => {
+    syncSettingsInputs();
+    updateStartSummary();
+    $('dlg-start').showModal();
+  });
   $('btn-again').addEventListener('click', () => newMatch());
   $('btn-play').addEventListener('click', () => {
     if (state.selected >= 0) playHuman(state.selected);
