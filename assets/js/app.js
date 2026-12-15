@@ -110,6 +110,7 @@ function startRound() {
   m.roundOver = false;
   m.roundResult = null;
   state.selected = -1;
+  state.lastMove = null;
 }
 
 function animateDealQueue(onComplete) {
@@ -299,11 +300,36 @@ function scheduleAi() {
 
 function finishRound() {
   const m = state.match;
+  if (!m || m.counting) return;
   m.roundOver = true;
   if (m.lastCapturer !== null && m.table.length) {
     m.captured[m.lastCapturer].push(...m.table);
     m.table = [];
   }
+
+  // Count captured cards visibly, one by one, before showing the round result.
+  m.counting = true;
+  m.countDisplay = [0, 0];
+  render();
+  const countStep = () => {
+    for (let player = 0; player < 2; player++) {
+      if (m.countDisplay[player] < m.captured[player].length) m.countDisplay[player] += 1;
+    }
+    render();
+    const done = m.countDisplay[0] >= m.captured[0].length &&
+      m.countDisplay[1] >= m.captured[1].length;
+    if (done) {
+      m.counting = false;
+      m.countDisplay = null;
+      finalizeRoundScore(m);
+    } else {
+      state.animationTimer = setTimeout(countStep, 55);
+    }
+  };
+  state.animationTimer = setTimeout(countStep, 180);
+}
+
+function finalizeRoundScore(m) {
   const res = R.scoreRound(m.captured, m.basras, m.fawra);
   m.scores[0] += res.roundPts[0];
   m.scores[1] += res.roundPts[1];
@@ -494,8 +520,10 @@ function render() {
   $('pill-target').textContent = on
     ? (m.target === 'open' ? t('openTarget') : t('target', { n: m.target }))
     : '—';
-  $('pill-me-cards').textContent = on ? m.captured[0].length : 0;
-  $('pill-ai-cards').textContent = on ? m.captured[1].length : 0;
+  $('pill-me-cards').textContent = on ? (m.counting ? m.countDisplay[0] : m.captured[0].length) : 0;
+  $('pill-ai-cards').textContent = on ? (m.counting ? m.countDisplay[1] : m.captured[1].length) : 0;
+  $('pill-me-cards').parentElement.classList.toggle('counting', !!m?.counting);
+  $('pill-ai-cards').parentElement.classList.toggle('counting', !!m?.counting);
   $('pill-me-basras').textContent = on ? m.basras[0].length : 0;
   $('pill-ai-basras').textContent = on ? m.basras[1].length : 0;
 
@@ -568,6 +596,7 @@ function render() {
 
   let status = '';
   if (!on) status = '';
+  else if (m.counting) status = state.lang === 'en' ? 'Counting captured cards…' : 'جاري عدّ الورق…';
   else if (m.over || m.roundOver) status = '';
   else if (state.awaitingPass) status = t('passDevice');
   else if (m.dealing) status = state.lang === 'en' ? 'Dealing cards…' : 'جاري توزيع الورق…';
