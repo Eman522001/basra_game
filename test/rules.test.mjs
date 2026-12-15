@@ -107,7 +107,7 @@ test('8+2 and 10 are treated as two equal-value groups: komi basra', () => {
 });
 
 test('komi scores basra when the table splits into two equal groups up to 10', () => {
-  const mv = R.computeMove(D(7), [S(6), C(4, 1), D(7), H(3)]);
+  const mv = R.computeMove(D(7), [S(6), C(4, 1), H(7), H(3)]);
   assert.equal(mv.captured.length, 4);
   assert.equal(mv.basra, 'komi');
 });
