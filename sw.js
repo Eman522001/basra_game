@@ -1,5 +1,5 @@
 // Small offline cache for the static app. No backend, no data leaves the device.
-const CACHE = 'basra-v9-realistic-card-animations';
+const CACHE = 'basra-v10-card-deal-play-counting';
 const ASSETS = [
   './',
   './index.html',
