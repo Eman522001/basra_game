@@ -19,6 +19,9 @@ const state = {
   lastMove: null,
   aiTimer: null,
   autoTimer: null,
+  animationTimer: null,
+  animating: false,
+  movePreview: null,
 };
 
 /* ---------------- settings ---------------- */
@@ -62,7 +65,10 @@ function newMatch() {
   state.mode = $('set-mode')?.value || 'computer';
   state.awaitingPass = false;
   clearTimeout(state.aiTimer);
+  clearTimeout(state.animationTimer);
   clearInterval(state.autoTimer);
+  state.animating = false;
+  state.movePreview = null;
   for (const id of ['dlg-round', 'dlg-end', 'dlg-start']) {
     const d = $(id);
     if (d && d.open) d.close();
@@ -78,16 +84,24 @@ function newMatch() {
   state.lastMove = null;
   startRound();
   render();
-  if (state.mode === 'local' && state.match.turn === 1) showPassScreen();
-  else if (state.mode === 'computer' && state.match.turn === 1) scheduleAi();
+  animateDealQueue(() => activateTurn());
 }
 
 function startRound() {
   const m = state.match;
   const d = R.dealRound();
   m.deck = d.deck;
-  m.table = d.table;
-  m.hands = d.hands;
+  m.table = [];
+  m.hands = [[], []];
+  m.dealQueue = [
+    ...d.table.map(card => ({ zone: 'table', card })),
+    ...Array.from({ length: 4 }, (_, i) => [
+      { zone: 'hand', player: 0, card: d.hands[0][i] },
+      { zone: 'hand', player: 1, card: d.hands[1][i] },
+    ]).flat(),
+  ];
+  m.dealLastCard = null;
+  m.dealing = true;
   m.initialDeal = true;
   m.captured = [[], []];
   m.basras = [[], []];
@@ -96,6 +110,42 @@ function startRound() {
   m.roundOver = false;
   m.roundResult = null;
   state.selected = -1;
+}
+
+function animateDealQueue(onComplete) {
+  const m = state.match;
+  clearTimeout(state.animationTimer);
+  if (!m || !m.dealQueue?.length) {
+    if (m) m.dealing = false;
+    render();
+    onComplete?.();
+    return;
+  }
+  const next = () => {
+    const item = m.dealQueue.shift();
+    if (item.zone === 'table') m.table.push(item.card);
+    else m.hands[item.player].push(item.card);
+    m.dealLastCard = R.cardId(item.card);
+    render();
+    if (m.dealQueue.length) {
+      state.animationTimer = setTimeout(next, 155);
+    } else {
+      state.animationTimer = setTimeout(() => {
+        m.dealing = false;
+        m.dealLastCard = null;
+        render();
+        onComplete?.();
+      }, 180);
+    }
+  };
+  state.animationTimer = setTimeout(next, 180);
+}
+
+function activateTurn() {
+  const m = state.match;
+  if (!m || m.over || m.roundOver) return;
+  if (state.mode === 'local' && m.turn === 1) showPassScreen();
+  else if (state.mode === 'computer' && m.turn === 1) scheduleAi();
 }
 
 function applyMove(m, player, card, mv) {
@@ -114,22 +164,67 @@ function applyMove(m, player, card, mv) {
   }
 }
 
+function presentMove(player, idx, mv) {
+  const m = state.match;
+  const card = m?.hands[player]?.[idx];
+  if (!m || !card || state.animating || m.dealing) return;
+  m.hands[player].splice(idx, 1);
+  state.movePreview = { player, card, move: mv };
+  state.animating = true;
+  state.selected = -1;
+  render();
+
+  clearTimeout(state.animationTimer);
+  state.animationTimer = setTimeout(() => {
+    const cur = state.match;
+    const preview = state.movePreview;
+    if (!cur || !preview) return;
+    state.movePreview = null;
+    state.animating = false;
+    state.lastMove = {
+      player: preview.player,
+      card: preview.card,
+      count: preview.move.captured.length,
+      basra: preview.move.basra,
+    };
+    applyMove(cur, preview.player, preview.card, preview.move);
+    afterMove(cur, preview.player);
+  }, 850);
+}
+
 function playHuman(idx) {
   const m = state.match;
   const player = state.mode === 'local' ? m?.turn : 0;
-  if (!m || m.over || m.roundOver || state.awaitingPass || (state.mode === 'computer' && m.turn !== 0)) return;
+  if (!m || m.over || m.roundOver || m.dealing || state.animating || state.awaitingPass || (state.mode === 'computer' && m.turn !== 0)) return;
   const card = m.hands[player][idx];
   if (!card) return;
-  const mv = R.computeMove(card, m.table);
-  m.hands[player].splice(idx, 1);
-  state.lastMove = { player, card, count: mv.captured.length, basra: mv.basra };
-  applyMove(m, player, card, mv);
-  state.selected = -1;
-  afterMove(m, player);
+  presentMove(player, idx, R.computeMove(card, m.table));
 }
 
 function afterMove(m, player) {
-  R.refill(m.deck, m.hands);
+  if (!m.deck.length && !m.hands[0].length && !m.hands[1].length) {
+    render();
+    finishRound();
+    return;
+  }
+
+  // Refill each hand one card at a time, alternating between the players.
+  if (!m.hands[0].length && !m.hands[1].length && m.deck.length) {
+    const refillHands = [[], []];
+    R.refill(m.deck, refillHands);
+    m.dealQueue = Array.from({ length: Math.max(refillHands[0].length, refillHands[1].length) }, (_, i) => [
+      ...(refillHands[0][i] ? [{ zone: 'hand', player: 0, card: refillHands[0][i] }] : []),
+      ...(refillHands[1][i] ? [{ zone: 'hand', player: 1, card: refillHands[1][i] }] : []),
+    ]).flat();
+    m.dealing = true;
+    render();
+    animateDealQueue(() => finishTurn(m, player));
+    return;
+  }
+  finishTurn(m, player);
+}
+
+function finishTurn(m, player) {
   if (!m.deck.length && !m.hands[0].length && !m.hands[1].length) {
     render();
     finishRound();
@@ -137,13 +232,12 @@ function afterMove(m, player) {
   }
   m.turn = player === 0 ? 1 : 0;
   render();
-  if (state.mode === 'local') showPassScreen();
-  else if (m.turn === 1) scheduleAi();
+  activateTurn();
 }
 
 function showPassScreen() {
   const m = state.match;
-  if (!m || state.mode !== 'local' || m.over || m.roundOver) return;
+  if (!m || state.mode !== 'local' || m.over || m.roundOver || m.dealing || state.animating) return;
   state.awaitingPass = true;
   state.selected = -1;
   $('pass-player').textContent = t('playerTurn', { n: m.turn + 1 });
@@ -165,7 +259,7 @@ function playerName(player) {
 function scheduleAi() {
   const m = state.match;
   clearTimeout(state.aiTimer);
-  if (!m || state.mode !== 'computer' || m.over || m.roundOver || m.turn !== 1) return;
+  if (!m || state.mode !== 'computer' || m.over || m.roundOver || m.dealing || state.animating || m.turn !== 1) return;
 
   state.aiTimer = setTimeout(() => {
     const cur = state.match;
@@ -196,21 +290,10 @@ function scheduleAi() {
       mv = R.computeMove(card, cur.table);
     } catch (error) {
       console.error('Basra AI move calculation failed.', error);
-      // A basic legal play is always available: place the first card on the table.
-      idx = 0;
-      const fallbackCard = cur.hands[1][idx];
       mv = { captured: [], basra: null, points: 0 };
-      cur.hands[1].splice(idx, 1);
-      state.lastMove = { player: 1, card: fallbackCard, count: 0, basra: null };
-      applyMove(cur, 1, fallbackCard, mv);
-      afterMove(cur, 1);
-      return;
+      idx = 0;
     }
-
-    cur.hands[1].splice(idx, 1);
-    state.lastMove = { player: 1, card, count: mv.captured.length, basra: mv.basra };
-    applyMove(cur, 1, card, mv);
-    afterMove(cur, 1);
+    presentMove(1, idx, mv);
   }, 650 + Math.random() * 450);
 }
 
@@ -285,8 +368,7 @@ function advanceRound() {
   if (m.nextStarter !== null && m.nextStarter !== undefined) m.starter = m.nextStarter;
   startRound();
   render();
-  if (state.mode === 'local' && m.turn === 1) showPassScreen();
-  else if (state.mode === 'computer' && m.turn === 1) scheduleAi();
+  animateDealQueue(() => activateTurn());
 }
 
 function endMatch() {
@@ -405,8 +487,10 @@ function render() {
   document.querySelectorAll('[data-player-label="1"]').forEach(el => el.textContent = playerName(1));
   $('ai-side').classList.toggle('hidden-hand', state.mode === 'local' && (!on || m.turn !== 1 || state.awaitingPass));
   $('me-side').classList.toggle('hidden-hand', state.mode === 'local' && (!on || m.turn !== 0 || state.awaitingPass));
+  $('ai-side').classList.toggle('active-player', on && !m.roundOver && m.turn === 1);
+  $('me-side').classList.toggle('active-player', on && !m.roundOver && m.turn === 0);
   $('pill-round').textContent = on ? t('round', { n: m.round }) : '—';
-  $('pill-deck').textContent = on ? t('deck', { n: m.deck.length }) : '—';
+  $('pill-deck').textContent = on ? t('deck', { n: m.deck.length + (m.dealQueue?.length || 0) }) : '—';
   $('pill-target').textContent = on
     ? (m.target === 'open' ? t('openTarget') : t('target', { n: m.target }))
     : '—';
@@ -417,14 +501,23 @@ function render() {
 
   const tableArea = $('table-area');
   tableArea.textContent = '';
-  const myTurn = on && !m.roundOver && !m.over && !state.awaitingPass && (state.mode === 'local' || m.turn === 0);
+  const myTurn = on && !m.roundOver && !m.over && !m.dealing && !state.animating && !state.awaitingPass && (state.mode === 'local' || m.turn === 0);
   tableArea.classList.toggle('is-turn-me', myTurn);
   tableArea.classList.toggle('is-turn-ai', on && !m.roundOver && m.turn === 1);
   tableArea.classList.toggle('initial-deal', on && m.initialDeal && m.table.length === 4);
   if (on) {
+    const preview = state.movePreview;
+    const taking = new Set(preview?.move.captured.map(R.cardId) || []);
     for (const c of m.table) {
       const el = cardEl(c, false);
+      if (taking.has(R.cardId(c))) el.classList.add('being-taken');
+      if (m.dealLastCard === R.cardId(c)) el.classList.add('dealt');
       tableArea.append(el);
+    }
+    if (preview) {
+      const played = cardEl(preview.card, false);
+      played.classList.add('played-preview');
+      tableArea.append(played);
     }
   }
 
@@ -433,6 +526,7 @@ function render() {
   if (on && !state.awaitingPass && (state.mode === 'computer' || m.turn === 0)) {
     m.hands[0].forEach((c, i) => {
       const el = cardEl(c, true);
+      if (m.dealLastCard === R.cardId(c)) el.classList.add('dealt');
       if (i === state.selected) el.classList.add('selected');
       el.disabled = !myTurn;
       el.addEventListener('click', () => onCardTap(i));
@@ -446,6 +540,7 @@ function render() {
     if (state.mode === 'local' && m.turn === 1) {
       m.hands[1].forEach((c, i) => {
         const el = cardEl(c, true);
+        if (m.dealLastCard === R.cardId(c)) el.classList.add('dealt');
         if (i === state.selected) el.classList.add('selected');
         el.disabled = !myTurn;
         el.addEventListener('click', () => onCardTap(i));
@@ -475,6 +570,8 @@ function render() {
   if (!on) status = '';
   else if (m.over || m.roundOver) status = '';
   else if (state.awaitingPass) status = t('passDevice');
+  else if (m.dealing) status = state.lang === 'en' ? 'Dealing cards…' : 'جاري توزيع الورق…';
+  else if (state.animating) status = state.lang === 'en' ? 'Playing card…' : 'جاري تنفيذ الحركة…';
   else if (state.mode === 'computer' && m.turn === 1) status = t('aiThinking');
   else status = t('yourTurn');
   $('status').textContent = status;
@@ -486,7 +583,7 @@ function render() {
 
 function onCardTap(idx) {
   const m = state.match;
-  if (!m || m.roundOver || m.over || state.awaitingPass || (state.mode === 'computer' && m.turn !== 0)) return;
+  if (!m || m.roundOver || m.over || m.dealing || state.animating || state.awaitingPass || (state.mode === 'computer' && m.turn !== 0)) return;
   playHuman(idx);
 }
 
