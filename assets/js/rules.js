@@ -94,8 +94,14 @@ export function computeMove(card, table) {
       // or a numeric-only table whose total is 10 or less. Mixing pictures
       // and numeric cards never scores a basra.
       const lonePicture = images.length === 1 && numerics.length === 0;
-      const smallNumericOnlyTable = images.length === 0 && numerics.length > 0 && sumValues(numerics) <= 10;
-      if (lonePicture || smallNumericOnlyTable) basra = 'komi';
+      const numericTotal = sumValues(numerics);
+      // A small numeric-only table is a komi basra as before. Also count
+      // two equal-value groups as a basra (e.g. 8+2 versus 10).
+      const twoEqualGroups = images.length === 0 && numerics.length > 1 &&
+        numericTotal > 0 && numericTotal <= 20 && numericTotal % 2 === 0 &&
+        subsetsWithSum(numerics, numericTotal / 2).some(group => group.length < numerics.length);
+      const smallNumericOnlyTable = images.length === 0 && numerics.length > 0 && numericTotal <= 10;
+      if (lonePicture || smallNumericOnlyTable || twoEqualGroups) basra = 'komi';
     }
   } else if (isImage(card)) {
     // Q / K eat the cards of the same rank only.
@@ -112,7 +118,9 @@ export function computeMove(card, table) {
       }
     }
     if (captured.length && captured.length === table.length && images.length === 0 &&
-        sumValues(numerics) === card.r && sumValues(numerics) <= 10) {
+        sumValues(numerics) === card.r * 2) {
+      // The matching subsets form two equivalent groups of the played value.
+      // Example: 8+2 and 10 are treated like two 10s, so the full capture is a basra.
       basra = 'normal';
     }
   }
