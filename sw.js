@@ -1,5 +1,5 @@
 // Small offline cache for the static app. No backend, no data leaves the device.
-const CACHE = 'basra-v7-clean-corner-index';
+const CACHE = 'basra-v8-rules-ai-opening-layout';
 const ASSETS = [
   './',
   './index.html',
