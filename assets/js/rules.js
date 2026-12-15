@@ -117,10 +117,11 @@ export function computeMove(card, table) {
         if (!seen.has(k)) { seen.add(k); captured.push(c); }
       }
     }
+    const numericTotal = sumValues(numerics);
     if (captured.length && captured.length === table.length && images.length === 0 &&
-        sumValues(numerics) === card.r * 2) {
-      // The matching subsets form two equivalent groups of the played value.
-      // Example: 8+2 and 10 are treated like two 10s, so the full capture is a basra.
+        ((numericTotal === card.r && numericTotal <= 10) || numericTotal === card.r * 2)) {
+      // Keep the original small-table basra rule, and also count two equivalent
+      // groups of the played value (e.g. 8+2 and 10) as a basra.
       basra = 'normal';
     }
   }
