@@ -188,18 +188,27 @@ function scheduleAi() {
       idx = Math.floor(Math.random() * cur.hands[1].length);
     }
 
+    const card = cur.hands[1][idx];
+    let mv;
     try {
-      const card = cur.hands[1].splice(idx, 1)[0];
-      const mv = R.computeMove(card, cur.table);
-      state.lastMove = { player: 1, card, count: mv.captured.length, basra: mv.basra };
-      applyMove(cur, 1, card, mv);
-      afterMove(cur, 1);
+      mv = R.computeMove(card, cur.table);
     } catch (error) {
-      console.error('Basra AI move failed.', error);
-      // Restore the card if the move could not be applied, then retry safely.
-      const failedCard = cur.hands[1][idx];
-      if (failedCard) scheduleAi();
+      console.error('Basra AI move calculation failed.', error);
+      // A basic legal play is always available: place the first card on the table.
+      idx = 0;
+      const fallbackCard = cur.hands[1][idx];
+      mv = { captured: [], basra: null, points: 0 };
+      cur.hands[1].splice(idx, 1);
+      state.lastMove = { player: 1, card: fallbackCard, count: 0, basra: null };
+      applyMove(cur, 1, fallbackCard, mv);
+      afterMove(cur, 1);
+      return;
     }
+
+    cur.hands[1].splice(idx, 1);
+    state.lastMove = { player: 1, card, count: mv.captured.length, basra: mv.basra };
+    applyMove(cur, 1, card, mv);
+    afterMove(cur, 1);
   }, 650 + Math.random() * 450);
 }
 
