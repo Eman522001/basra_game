@@ -68,7 +68,7 @@ function newMatch() {
     if (d && d.open) d.close();
   }
   state.match = {
-    deck: [], table: [], hands: [[], []], captured: [[], []], basras: [[], []],
+    deck: [], table: [], hands: [[], []], captured: [[], []], basras: [[], []], initialDeal: true,
     turn: 0, dealer: 1, starter: Math.random() < 0.5 ? 0 : 1,
     scores: [0, 0], round: 1, fawra: false, lastCapturer: null,
     over: false, roundOver: false, roundResult: null, nextStarter: null,
@@ -88,6 +88,7 @@ function startRound() {
   m.deck = d.deck;
   m.table = d.table;
   m.hands = d.hands;
+  m.initialDeal = true;
   m.captured = [[], []];
   m.basras = [[], []];
   m.turn = m.starter;
@@ -98,6 +99,7 @@ function startRound() {
 }
 
 function applyMove(m, player, card, mv) {
+  m.initialDeal = false;
   if (mv.captured.length) {
     const ids = new Set(mv.captured.map(R.cardId));
     m.table = m.table.filter((c) => !ids.has(R.cardId(c)));
@@ -418,6 +420,7 @@ function render() {
   const myTurn = on && !m.roundOver && !m.over && !state.awaitingPass && (state.mode === 'local' || m.turn === 0);
   tableArea.classList.toggle('is-turn-me', myTurn);
   tableArea.classList.toggle('is-turn-ai', on && !m.roundOver && m.turn === 1);
+  tableArea.classList.toggle('initial-deal', on && m.initialDeal && m.table.length === 4);
   if (on) {
     for (const c of m.table) {
       const el = cardEl(c, false);
