@@ -92,6 +92,26 @@ test('komi (7♦) takes everything and scores a basra on a numeric-only table of
   assert.equal(mv.points, 10);
 });
 
+test('8+2 and 10 are treated as two equal-value groups: normal 10 basra', () => {
+  const mv = R.computeMove(H(10), [S(8), C(2, 1), D(10)]);
+  assert.equal(mv.captured.length, 3);
+  assert.equal(mv.basra, 'normal');
+  assert.equal(mv.points, 10);
+});
+
+test('8+2 and 10 are treated as two equal-value groups: komi basra', () => {
+  const mv = R.computeMove(D(7), [S(8), C(2, 1), D(10)]);
+  assert.equal(mv.captured.length, 3);
+  assert.equal(mv.basra, 'komi');
+  assert.equal(mv.points, 10);
+});
+
+test('komi scores basra when the table splits into two equal groups up to 10', () => {
+  const mv = R.computeMove(D(7), [S(6), C(4, 1), D(7), H(3)]);
+  assert.equal(mv.captured.length, 4);
+  assert.equal(mv.basra, 'komi');
+});
+
 test('komi with a big table takes all but scores no basra', () => {
   const mv = R.computeMove(D(7), [S(9), S(8), S(4)]);
   assert.equal(mv.captured.length, 3);
