@@ -467,9 +467,9 @@ function toast(msg) {
 }
 
 function updateStartSummary() {
-  const diff = t(state.difficulty);
+  const mode = $('set-mode')?.value || state.mode;
   const tgt = state.target === 'open' ? t('openTarget') : t('target', { n: state.target });
-  $('start-summary').textContent = (state.mode === 'local' ? t('localMode') : t('computerMode')) + ' · ' + t('targetScore') + ': ' + tgt;
+  $('start-summary').textContent = (mode === 'local' ? t('localMode') : t('computerMode')) + ' · ' + t('targetScore') + ': ' + tgt;
 }
 
 function syncSettingsInputs() {

@@ -1,8 +1,8 @@
 # بصرة — Basra
 
-لعبة البصرة المصرية في المتصفح: تطبيق ويب ثابت (HTML/CSS/JS) من غير باك إند، بيلعب ضد الكمبيوتر، عربي وإنجليزي، وضيف من غير تسجيل.
+لعبة البصرة المصرية في المتصفح: تطبيق ويب ثابت (HTML/CSS/JS) من غير باك إند، بيلعب ضد الكمبيوتر أو لاعبين على نفس الجهاز بتمريره بينهم، عربي وإنجليزي، وضيف من غير تسجيل.
 
-Egyptian Basra card game in the browser. Static web app, single player against the computer, Arabic (RTL) and English (LTR), guest play with no sign-up.
+Egyptian Basra card game in the browser. Static web app with computer and pass-device local two-player modes, Arabic (RTL) and English (LTR), guest play with no sign-up.
 
 ## التشغيل / Running
 
@@ -11,6 +11,8 @@ Egyptian Basra card game in the browser. Static web app, single player against t
   (فتح `index.html` بالدبل كليك بيشتغل كمان، بس الـService Worker مش هيتسجل من `file://`.)
 
 ## اللي شغال دلوقتي
+
+- اللعب المحلي بين لاعبين على نفس الجهاز: اختيار النمط من شاشة البداية، وإظهار يد اللاعب صاحب الدور فقط، وإخفاء اليدين عند تسليم الجهاز، ثم إظهار يد اللاعب التالي بعد ضغط «أنا جاهز».
 
 - كوتشينة ٥٢ ورقة، أربع مجموعات (الكبة، الديناري، السباتي، البستوني)، من غير جوكر.
 - التوزيع: ٤ أوراق لكل لاعب و٤ مكشوفة على الطاولة، ومن غير ولد في الفرش الأول، وإعادة توزيع ٤ لكل لاعب لحد ما الكوتشينة تخلص.
@@ -26,7 +28,7 @@ Egyptian Basra card game in the browser. Static web app, single player against t
 
 ## اللي لسه مش موجود (من المواصفات)
 
-- اللعب الجماعي على نفس الجهاز، والأونلاين والغرف والدعوات.
+- اللعب الأونلاين والغرف والدعوات.
 - الحسابات والتسجيل والترقية من ضيف، والأصدقاء والتواصل.
 - البطولات والتصنيفات والإنجازات، المتجر والعملات، العائلات، الإشراف ولوحة الإدارة.
 - إعادة المباريات (Replay) والمشاهدة والبث.
